@@ -14,7 +14,7 @@ ACCEL = 0.05
 SAMPLES = 500.0
 SLEEP_BETWEEN_RUNS = 15.0
 
-PEN_DOWN_DELTA = 0.005
+PEN_DOWN_DELTA = 0.021
 LIFT_HEIGHT = 0.010
 A = 0.16
 DT = 0.02
@@ -326,7 +326,7 @@ def main():
         # -------- 6) Go down to paper --------
         down_pose = rtde_r.getActualTCPPose()
         down_target = down_pose[:]
-        down_target[2] -= 0.021   # your 21 mm paper offset
+        down_target[2] -= PEN_DOWN_DELTA   # your 21 mm paper offset
         print(f"[DOWN] Z: {down_pose[2]:.6f} → {down_target[2]:.6f}")
         rtde_c.moveL(down_target, 0.02, 0.02)
         print("[DOWN] Reached drawing height.")
