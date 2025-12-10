@@ -69,14 +69,14 @@ up_len = 0.050  # 50 mm
 Z_DOWN_OFFSET = 0.0058
 ```
 
-Run the script:
+#### Run the script:
 ```python
 python3 ur_accuracy_test.py
 ```
 
 Measure each drawn arm and compare it with the commanded values.
 
-What You Can Test:
+#### What You Can Test:
 
   - Different arm lengths (e.g., 50 mm, 100 mm)
   - Different offsets in workspace:
@@ -88,5 +88,4 @@ offset_x, offset_y
 ```
 rotation_deg = 0, 45, 90
 ```
-
 This provides a simple but effective accuracy characterization for your UR robot in drawing and fine-motion applications.
