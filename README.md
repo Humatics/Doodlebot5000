@@ -43,19 +43,18 @@ This repository also includes a standalone UR-only script for validating robot d
 
 The script commands the robot to draw a configurable plus (+) pattern with precise arm lengths.
 You can then measure the resulting lines on paper to check:
-
--Linear accuracy
--Axis symmetry (X vs Y)
--Accuracy at different workspace locations
--Rotation-based errors (0°, 45°, 90°)
+  - Linear accuracy
+  - Axis symmetry (X vs Y)
+  - Accuracy at different workspace locations
+  - Rotation-based errors (0°, 45°, 90°)
 
 This test helps verify how well the UR robot reproduces commanded distances
 
 #### How to Use
 
--Jog the robot to the center of your test area (page).
--Read the current TCP pose from the Teach Pendant.
--Insert it into your accuracy test script:
+  -Jog the robot to the center of your test area (page).
+  -Read the current TCP pose from the Teach Pendant.
+  -Insert it into your accuracy test script:
 ```
 plus_center = [x, y, z, rx, ry, rz]
 ```
