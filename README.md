@@ -1,4 +1,4 @@
-# DoodleBot – Milo + UR Tool-Frame Drawing
+## DoodleBot – Milo + UR Tool-Frame Drawing
 
 This project turns a UR robot into a **DoodleBot** that draws shapes (∞ or +) on a page using pose data from a **Humatics Milo** base station.
 
@@ -12,13 +12,13 @@ The script:
 
 ---
 
-## 1. Files
+### 1. Files
 
 - `doodlebot.py` – main script (tool-frame only: infinity or plus pattern)
 
 ---
 
-## 2. Requirements
+### 2. Requirements
 
 - UR robot (e.g., UR5e/UR10e) with:
   - Network access from your PC
@@ -34,12 +34,12 @@ The script:
 
 ---
 
-## 3. One-time configuration
+### 3. One-time configuration
 
 Open `doodlebot.py` and edit **only the config section at the top**.
 
 
-### 3.1 Robot & Milo connection
+#### 3.1 Robot & Milo connection
 
 ```python
 ROBOT_IP = "192.168.1.199"          # Your UR robot IP
