@@ -181,7 +181,7 @@ def main():
     #                   rotation_deg=45.0)
 
     print(f"\n→ Moving back to home joints (deg): {HOME_JOINTS_DEG}")
-    # rtde_c.moveJ(home_rad, 1.0, 1.0)
+    rtde_c.moveJ(home_rad, 1.0, 1.0)
     print("Reached home (simulated).")
 
     rtde_c.stopScript()
