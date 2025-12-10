@@ -35,51 +35,45 @@ BASE_STATION_URL = "http://localhost:8080"  # Milo base URL
 HOME_JOINTS_DEG = [91.68, -128.36, 131.28, 0.0, 90.00, 0.0]
 ```
 
-### **3. UR Accuracy Test**
+### 3. UR Accuracy Test
 
 This repository also includes a standalone UR-only script for validating robot drawing accuracy without Milo.
 
-Purpose
+#### Purpose
 
 The script commands the robot to draw a configurable plus (+) pattern with precise arm lengths.
 You can then measure the resulting lines on paper to check:
 
-Linear accuracy
-
-Axis symmetry (X vs Y)
-
-Accuracy at different workspace locations
-
-Rotation-based errors (0°, 45°, 90°)
+-Linear accuracy
+-Axis symmetry (X vs Y)
+-Accuracy at different workspace locations
+-Rotation-based errors (0°, 45°, 90°)
 
 This test helps verify how well the UR robot reproduces commanded distances
-(e.g., 50.0 mm commanded vs ~49.8 mm drawn).
 
-How to Use
+#### How to Use
 
-Jog the robot to the center of your test area (page).
-
-Read the current TCP pose from the Teach Pendant.
-
-Insert it into your accuracy test script:
-
+-Jog the robot to the center of your test area (page).
+-Read the current TCP pose from the Teach Pendant.
+-Insert it into your accuracy test script:
+```
 plus_center = [x, y, z, rx, ry, rz]
-
+```
 
 Adjust the desired arm lengths:
-
+```
 up_len = 0.050  # 50 mm
-
+```
 
 Tune the pen contact height:
-
+```
 Z_DOWN_OFFSET = 0.0058
-
+```
 
 Run the script:
-
+```python
 python3 ur_accuracy_test.py
-
+```
 
 Measure each drawn arm and compare it with the commanded values.
 
