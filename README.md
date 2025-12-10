@@ -13,7 +13,7 @@ The script:
 
 ### 1. Requirements
 
-- UR robot (e.g., UR5e/UR10e) with:
+- UR robot with:
   - Network access from your PC
   - RTDE enabled
   - Custom TCP configured at the **pen tip**
