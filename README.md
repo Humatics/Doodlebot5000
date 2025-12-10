@@ -28,9 +28,7 @@ The script:
 - Python 3
 - Python packages:
   - `humatics_milo`
-  - `rtde_control`
-  - `rtde_receive`
-  - `numpy`
+  - `rtde`
 
 ---
 
