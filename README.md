@@ -52,19 +52,19 @@ This test helps verify how well the UR robot reproduces commanded distances
 
 #### How to Use
 
-  -Jog the robot to the center of your test area (page).
-  -Read the current TCP pose from the Teach Pendant.
-  -Insert it into your accuracy test script:
+  - Jog the robot to the center of your test area (page).
+  - Read the current TCP pose from the Teach Pendant.
+  - Insert it into your accuracy test script:
 ```
 plus_center = [x, y, z, rx, ry, rz]
 ```
 
-  -Adjust the desired arm lengths:
+  - Adjust the desired arm lengths:
 ```
 up_len = 0.050  # 50 mm
 ```
 
-  -Tune the pen contact height:
+  - Tune the pen contact height:
 ```
 Z_DOWN_OFFSET = 0.0058
 ```
@@ -78,13 +78,13 @@ Measure each drawn arm and compare it with the commanded values.
 
 What You Can Test:
 
-  -Different arm lengths (e.g., 50 mm, 100 mm)
-  -Different offsets in workspace:
+  - Different arm lengths (e.g., 50 mm, 100 mm)
+  - Different offsets in workspace:
 ```
 offset_x, offset_y
 ```
 
-  -Different pattern rotations:
+  - Different pattern rotations:
 ```
 rotation_deg = 0, 45, 90
 ```
