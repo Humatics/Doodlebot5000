@@ -1,4 +1,4 @@
-## DoodleBot – Milo + UR Drawing
+## DoodleBot + UR test
 
 This project turns a UR robot into a **DoodleBot** that draws shapes (∞ or +) on a page using pose data from a **Humatics Milo** base station.
 
