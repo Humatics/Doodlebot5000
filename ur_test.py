@@ -1,13 +1,6 @@
 #!/usr/bin/env python3
 """
 UR Accuracy Test – Plus Pattern
-
-Goal:
-- Draw a configurable plus (+) pattern with the UR robot.
-- Vary arm length, rotation, and offsets.
-- Measure the drawn lengths on paper (with a ruler/caliper) and compare
-  against the commanded values to check UR accuracy, repeatability, and
-  scaling on each axis and orientation.
 """
 
 import time
@@ -148,9 +141,7 @@ def draw_plus_pattern(rtde_c, rtde_r, center_pose,
     time.sleep(1.0)
 
 
-# ==============================
 # MAIN
-# ==============================
 
 def main():
     home_rad = [math.radians(d) for d in HOME_JOINTS_DEG]
