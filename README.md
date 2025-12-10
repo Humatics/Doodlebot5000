@@ -9,13 +9,11 @@ The script:
 - Moves the robot TCP above the tracked point.
 - Offsets down to the page.
 - Draws a shape in the **tool frame** using `poseTrans`.
-
 ---
 
 ### 1. Files
 
 - `doodlebot.py` – main script (tool-frame only: infinity or plus pattern)
-
 ---
 
 ### 2. Requirements
@@ -25,17 +23,14 @@ The script:
   - RTDE enabled
   - Custom TCP configured at the **pen tip**
 - Humatics Milo base station, calibrated and reachable from your PC
-- Python 3
 - Python packages:
   - `humatics_milo`
   - `ur_rtde`
-
 ---
 
 ### 3. One-time configuration
 
 Open `doodlebot.py` and edit **only the config section at the top**.
-
 
 #### 3.1 Robot & Milo connection
 
