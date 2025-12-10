@@ -33,7 +33,7 @@ Open `doodlebot.py` and edit **only the config section at the top**.
 ROBOT_IP = "192.168.1.199"          # Your UR robot IP
 BASE_STATION_URL = "http://localhost:8080"  # Milo base URL
 HOME_JOINTS_DEG = [91.68, -128.36, 131.28, 0.0, 90.00, 0.0]
-
+```
 
 ### **3. UR Accuracy Test**
 
