@@ -53,12 +53,6 @@ def draw_plus_pattern(rtde_c, rtde_r, center_pose,
         speed         : linear speed (m/s)
         offset_x/y    : shift the center in base frame (m)
         rotation_deg  : rotate the cross about Z (deg)
-
-    Idea:
-        - Start at center above page.
-        - Go down by Z_DOWN_OFFSET to pen contact.
-        - Draw each arm by moving linearly from center to arm end.
-        - Lift, return to center, lower, repeat.
     """
     print("\n--- Drawing Configurable Plus Pattern ---")
 
