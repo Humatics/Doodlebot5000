@@ -141,8 +141,7 @@ def main():
     home_rad = [math.radians(d) for d in HOME_JOINTS_DEG]
 
     print(f"\n→ Moving to home joints (deg): {HOME_JOINTS_DEG}")
-    # Uncomment to actually send robot home:
-    # rtde_c.moveJ(home_rad, 1.0, 1.0)
+    rtde_c.moveJ(home_rad, 1.0, 1.0)
     print("Reached home (simulated).")
 
     # ---- Center pose above the test page ----
