@@ -24,45 +24,49 @@ from rtde_receive import RTDEReceiveInterface
 # USER CONFIGURATION
 
 # ---------------- Robot & Milo connection ----------------
-ROBOT_IP = "192.168.1.199"           # UR robot IP address
-BASE_STATION_URL = "http://localhost:8080"   # Milo base station URL
+ROBOT_IP = "127.0.0.1"  # UR robot IP address
+BASE_STATION_URL = "http://localhost:8080"  # Milo base station URL
 
 # Home joint angles (degrees) for the home pose
 HOME_JOINTS_DEG = [91.68, -128.36, 131.28, 0.0, 90.00, 0.0]
 
 # Motion & sampling parameters
-SPEED = 0.05                 # General linear speed (m/s)
-ACCEL = 0.05                 # General linear acceleration (m/s^2)
-SAMPLES = 500                # Number of Milo samples to average per cycle
-SLEEP_BETWEEN_RUNS = 15.0    # Seconds to wait so you can move the table
+SPEED = 0.05  # General linear speed (m/s)
+ACCEL = 0.05  # General linear acceleration (m/s^2)
+SAMPLES = 500  # Number of Milo samples to average per cycle
+SLEEP_BETWEEN_RUNS = 15.0  # Seconds to wait so you can move the table
 
 # Drawing height & shape parameters
-PEN_DOWN_DELTA = 0.021       # Distance from Milo cluster height down to paper (m)
-LIFT_HEIGHT = 0.010          # Lift height after drawing (m)
-A = 0.16                     # Infinity "size" parameter (meters)
-DT = 0.02                    # Servo period (seconds)
+PEN_DOWN_DELTA = 0.021  # Distance from Milo cluster height down to paper (m)
+LIFT_HEIGHT = 0.010  # Lift height after drawing (m)
+A = 0.16  # Infinity "size" parameter (meters)
+DT = 0.02  # Servo period (seconds)
 
 # Which shape to draw:
 # - "plus" uses draw_plus_pattern()
 # - "infinity" uses draw_infinity()
-SHAPE = "plus"
+SHAPE = "infinity"
 
 
 # Milo → Robot Transform (H2)
 # These values come from transformdiscovery.cpp (Milo SDK)
 
-T_vec = np.array([
-    2.265428180262436,
-   -0.763313702185384,
-   -0.077995130500771,
-])
+T_vec = np.array(
+    [
+        2.265428180262436,
+        -0.763313702185384,
+        -0.077995130500771,
+    ]
+)
 
-q_wxyz = np.array([
-    0.001597193457769,
-   -0.701718285972871,
-    0.012240891684635,
-    0.712347567325894,
-])
+q_wxyz = np.array(
+    [
+        0.001597193457769,
+        -0.701718285972871,
+        0.012240891684635,
+        0.712347567325894,
+    ]
+)
 
 
 def quat_to_R_from_wxyz(q: np.ndarray) -> np.ndarray:
@@ -72,11 +76,13 @@ def quat_to_R_from_wxyz(q: np.ndarray) -> np.ndarray:
     This uses the standard quaternion → rotation matrix formula.
     """
     w, x, y, z = q / np.linalg.norm(q)
-    return np.array([
-        [1 - 2 * (y*y + z*z),     2 * (x*y - z*w),         2 * (x*z + y*w)],
-        [2 * (x*y + z*w),         1 - 2 * (x*x + z*z),     2 * (y*z - x*w)],
-        [2 * (x*z - y*w),         2 * (y*z + x*w),         1 - 2 * (x*x + y*y)],
-    ])
+    return np.array(
+        [
+            [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+            [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+            [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)],
+        ]
+    )
 
 
 # Rotation matrix from Milo frame to Robot frame
@@ -96,6 +102,7 @@ def milo_to_robot_H2(p_milo: np.ndarray) -> np.ndarray:
 
 # Helper Math (for debugging / yaw analysis)
 
+
 def rotvec_to_R(rotvec: np.ndarray) -> np.ndarray:
     """
     Convert a rotation vector (axis * angle) to a 3×3 rotation matrix
@@ -105,11 +112,13 @@ def rotvec_to_R(rotvec: np.ndarray) -> np.ndarray:
     if theta < 1e-9:
         return np.eye(3)
     k = rotvec / theta
-    K = np.array([
-        [0,      -k[2],   k[1]],
-        [k[2],    0,     -k[0]],
-        [-k[1],   k[0],   0   ],
-    ])
+    K = np.array(
+        [
+            [0, -k[2], k[1]],
+            [k[2], 0, -k[0]],
+            [-k[1], k[0], 0],
+        ]
+    )
     return np.eye(3) + math.sin(theta) * K + (1 - math.cos(theta)) * (K @ K)
 
 
@@ -131,6 +140,7 @@ def angle_diff(a: float, b: float) -> float:
 
 # Rotate TCP about its own axes
 
+
 def rotate_tcp_no_pose_trans(
     x_deg: float = 0,
     y_deg: float = 0,
@@ -149,40 +159,50 @@ def rotate_tcp_no_pose_trans(
     pose_cur = rtde_r.getActualTCPPose()
     x, y, z, rx, ry, rz = pose_cur
 
-    print(f"\n[ROT] Current pose xyz = {np.round([x, y, z], 4)}, "
-          f"rotvec = {np.round([rx, ry, rz], 4)}")
+    print(
+        f"\n[ROT] Current pose xyz = {np.round([x, y, z], 4)}, "
+        f"rotvec = {np.round([rx, ry, rz], 4)}"
+    )
 
     # Convert current rotvec → rotation matrix
-    theta = math.sqrt(rx*rx + ry*ry + rz*rz)
+    theta = math.sqrt(rx * rx + ry * ry + rz * rz)
     if theta < 1e-6:
         R = np.eye(3)
     else:
-        kx, ky, kz = rx/theta, ry/theta, rz/theta
+        kx, ky, kz = rx / theta, ry / theta, rz / theta
         c, s, v = math.cos(theta), math.sin(theta), 1 - math.cos(theta)
-        R = np.array([
-            [kx*kx*v + c,     kx*ky*v - kz*s,  kx*kz*v + ky*s],
-            [ky*kx*v + kz*s,  ky*ky*v + c,     ky*kz*v - kx*s],
-            [kz*kx*v - ky*s,  kz*ky*v + kx*s,  kz*kz*v + c   ],
-        ])
+        R = np.array(
+            [
+                [kx * kx * v + c, kx * ky * v - kz * s, kx * kz * v + ky * s],
+                [ky * kx * v + kz * s, ky * ky * v + c, ky * kz * v - kx * s],
+                [kz * kx * v - ky * s, kz * ky * v + kx * s, kz * kz * v + c],
+            ]
+        )
 
     # Desired incremental rotations (about TCP axes) in radians
     dx, dy, dz = map(math.radians, [x_deg, y_deg, z_deg])
 
-    Rx = np.array([
-        [1, 0,          0         ],
-        [0, math.cos(dx), -math.sin(dx)],
-        [0, math.sin(dx),  math.cos(dx)],
-    ])
-    Ry = np.array([
-        [math.cos(dy),  0, math.sin(dy)],
-        [0,             1, 0           ],
-        [-math.sin(dy), 0, math.cos(dy)],
-    ])
-    Rz = np.array([
-        [math.cos(dz), -math.sin(dz), 0],
-        [math.sin(dz),  math.cos(dz), 0],
-        [0,             0,            1],
-    ])
+    Rx = np.array(
+        [
+            [1, 0, 0],
+            [0, math.cos(dx), -math.sin(dx)],
+            [0, math.sin(dx), math.cos(dx)],
+        ]
+    )
+    Ry = np.array(
+        [
+            [math.cos(dy), 0, math.sin(dy)],
+            [0, 1, 0],
+            [-math.sin(dy), 0, math.cos(dy)],
+        ]
+    )
+    Rz = np.array(
+        [
+            [math.cos(dz), -math.sin(dz), 0],
+            [math.sin(dz), math.cos(dz), 0],
+            [0, 0, 1],
+        ]
+    )
 
     # New desired rotation matrix
     Rdelta = Rz @ (Ry @ Rx)
@@ -201,20 +221,23 @@ def rotate_tcp_no_pose_trans(
         rzn = (Rnew[1, 0] - Rnew[0, 1]) / denom * theta_new
 
     target = [x, y, z, rxn, ryn, rzn]
-    print(f"[ROT] Commanding Δ({x_deg}, {y_deg}, {z_deg})° "
-          f"→ new rotvec = {np.round([rxn, ryn, rzn], 4)}")
+    print(
+        f"[ROT] Commanding Δ({x_deg}, {y_deg}, {z_deg})° "
+        f"→ new rotvec = {np.round([rxn, ryn, rzn], 4)}"
+    )
 
     rtde_c.moveL(target, speed, accel, True)
     time.sleep(0.3)
 
     pose_new = rtde_r.getActualTCPPose()
     xyz_diff = np.array(pose_new[:3]) - np.array(pose_cur[:3])
-    print(f"[ROT] Rotation complete. ΔXYZ = {np.round(xyz_diff*1000, 3)} mm")
+    print(f"[ROT] Rotation complete. ΔXYZ = {np.round(xyz_diff * 1000, 3)} mm")
     return target
 
 
 # INTERRUPT HANDLER
 stop_requested = False
+
 
 def signal_handler(sig, frame):
     """
@@ -251,10 +274,12 @@ def get_one_milo_pose(bs_frame, pose_handle, target_samples=500):
             dtype=float,
         )
         q = np.array(
-            [data.orientation.w,
-             data.orientation.x,
-             data.orientation.y,
-             data.orientation.z],
+            [
+                data.orientation.w,
+                data.orientation.x,
+                data.orientation.y,
+                data.orientation.z,
+            ],
             dtype=float,
         )
         samples_p.append(p)
@@ -283,9 +308,18 @@ def get_one_milo_pose(bs_frame, pose_handle, target_samples=500):
 
 # TOOL-FRAME DRAWING FUNCTIONS
 
-def draw_infinity(rtde_c, rtde_r, center_xyz, z_offset,
-                  a=0.05, speed=0.05, dt=0.02,
-                  num_points=400, loops=1):
+
+def draw_infinity(
+    rtde_c,
+    rtde_r,
+    center_xyz,
+    z_offset,
+    a=0.05,
+    speed=0.05,
+    dt=0.02,
+    num_points=400,
+    loops=1,
+):
     """
     Draw an infinity (∞) shape in the TCP's TOOL frame (X–Z plane).
 
@@ -307,14 +341,14 @@ def draw_infinity(rtde_c, rtde_r, center_xyz, z_offset,
     waypoints_local = []
     for i in range(num_points):
         t = 2 * math.pi * (i / num_points)
-        denom = math.sin(t)**2 + 1.0
+        denom = math.sin(t) ** 2 + 1.0
 
         x_local = (a * math.sqrt(2) * math.cos(t)) / denom
         z_local = (a * math.sqrt(2) * math.cos(t) * math.sin(t)) / denom
         waypoints_local.append([x_local, 0.0, z_local, 0, 0, 0])
 
     # Start at the point closest to the tool origin (0,0,0)
-    distances = [math.sqrt(wp[0]**2 + wp[2]**2) for wp in waypoints_local]
+    distances = [math.sqrt(wp[0] ** 2 + wp[2] ** 2) for wp in waypoints_local]
     min_idx = int(np.argmin(distances))
 
     ordered = waypoints_local[min_idx:] + waypoints_local[:min_idx]
@@ -336,10 +370,18 @@ def draw_infinity(rtde_c, rtde_r, center_xyz, z_offset,
     print("Infinity completed.\n")
 
 
-def draw_plus_pattern(rtde_c, rtde_r, center_xyz,
-                      up_len=0.05, down_len=0.05,
-                      right_len=0.05, left_len=0.05,
-                      lift=0.010, speed=0.05, dt=0.02):
+def draw_plus_pattern(
+    rtde_c,
+    rtde_r,
+    center_xyz,
+    up_len=0.05,
+    down_len=0.05,
+    right_len=0.05,
+    left_len=0.05,
+    lift=0.010,
+    speed=0.05,
+    dt=0.02,
+):
     """
     Draw a plus (+) pattern in TOOL frame (X–Z plane).
 
@@ -357,10 +399,10 @@ def draw_plus_pattern(rtde_c, rtde_r, center_xyz,
 
     # TOOL-frame offsets for each arm
     arms = {
-        "up":    [0,          0,  up_len,    0, 0, 0],
-        "down":  [0,          0, -down_len,  0, 0, 0],
-        "right": [ right_len, 0,  0,         0, 0, 0],
-        "left":  [-left_len,  0,  0,         0, 0, 0],
+        "up": [0, 0, up_len, 0, 0, 0],
+        "down": [0, 0, -down_len, 0, 0, 0],
+        "right": [right_len, 0, 0, 0, 0, 0],
+        "left": [-left_len, 0, 0, 0, 0, 0],
     }
 
     def draw_arm(name, local_offset):
@@ -395,7 +437,9 @@ def draw_plus_pattern(rtde_c, rtde_r, center_xyz,
 
     print("\nPlus completed.\n")
 
+
 # MAIN LOOP
+
 
 def main():
     if len(sys.argv) < 3:
@@ -422,9 +466,9 @@ def main():
     pt4 = milo.points.add(0x834F498D)
     model = [
         (pt1, (-0.003079, -0.200965, -0.361520)),
-        (pt2, (-0.004423,  0.217565, -0.326064)),
-        (pt3, ( 0.005202,  0.184853,  0.335821)),
-        (pt4, ( 0.002301, -0.201453,  0.351764)),
+        (pt2, (-0.004423, 0.217565, -0.326064)),
+        (pt3, (0.005202, 0.184853, 0.335821)),
+        (pt4, (0.002301, -0.201453, 0.351764)),
     ]
     pose_handle = milo.poses.add(model, bs_frame)
 
@@ -435,11 +479,11 @@ def main():
 
     # Main loop: run until Ctrl+C
     while not stop_requested:
-
         # -------- 1) Move robot to HOME --------
         print(f"\n→ Moving to HOME joints {HOME_JOINTS_DEG}")
         rtde_c.moveJ(home_rad, 1.0, 1.0)
         print("Reached HOME.")
+        print(f"[DEBUG] Current pose: {rtde_r.getActualTCPPose()}")
 
         # -------- 2) Get Milo pose (averaged) --------
         print("Acquiring current Milo pose...")
@@ -462,6 +506,7 @@ def main():
 
         # -------- 3) Transform Milo position → robot base frame --------
         target_robot = milo_to_robot_H2(p_milo)
+        # target_robot = [0.05, -0.329, 0.324]  # testing for sim
         print(f"[TARGET] Robot frame target XYZ = {np.round(target_robot, 6)}")
 
         # -------- 4) Reference yaw tracking (for debug only) --------
@@ -486,8 +531,8 @@ def main():
         # -------- 5) Move TCP above target point --------
         print("Moving robot to target position...")
         cur_pose = rtde_r.getActualTCPPose()
-        tgt_pose = cur_pose[:]           # Copy current pose
-        tgt_pose[0:3] = target_robot     # Replace xyz with transformed Milo xyz
+        tgt_pose = cur_pose[:]  # Copy current pose
+        tgt_pose[0:3] = target_robot  # Replace xyz with transformed Milo xyz
         rtde_c.moveL(tgt_pose, SPEED, ACCEL)
         print("Reached target pose.")
 
@@ -499,18 +544,18 @@ def main():
         print(f"[ROT] Compensating Milo yaw by rotating TCP Z = {-delta_yaw_deg:.3f}°")
 
         rotate_tcp_no_pose_trans(
-            z_deg=-delta_yaw_deg,   # IMPORTANT: negative sign matches the old version
+            z_deg=-delta_yaw_deg,  # IMPORTANT: negative sign matches the old version
             speed=SPEED,
-            accel=0.2
+            accel=0.2,
         )
 
         time.sleep(0.5)
 
-
         # -------- 6) Move down to the paper --------
         down_pose = rtde_r.getActualTCPPose()
         down_target = down_pose[:]
-        down_target[2] -= PEN_DOWN_DELTA   # apply fixed Z offset
+        down_target[2] -= PEN_DOWN_DELTA  # apply fixed Z offset
+        print(f"[DEBUG] Current pose: {rtde_r.getActualTCPPose()}")
         print(f"[DOWN] Z: {down_pose[2]:.6f} → {down_target[2]:.6f}")
         rtde_c.moveL(down_target, 0.02, 0.02)
         print("[DOWN] Reached drawing height.")
