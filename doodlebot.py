@@ -14,11 +14,19 @@ High-level behavior:
 import sys
 import time
 import math
+import random
 import signal
 import numpy as np
 import humatics_milo as milo
+
+from typing import Tuple
 from rtde_control import RTDEControlInterface
 from rtde_receive import RTDEReceiveInterface
+from sim_centroid_calc import (
+    register_transponders,
+    set_transponder_positions,
+    set_state as sim_set_state,
+)
 
 
 # USER CONFIGURATION
@@ -46,6 +54,11 @@ DT = 0.02  # Servo period (seconds)
 # - "plus" uses draw_plus_pattern()
 # - "infinity" uses draw_infinity()
 SHAPE = "infinity"
+
+# Simulate Table Changes
+# - "True" if the demo is simulated and will move the transponders in milo_sim
+# - "False" table will be moved with real hardware
+IS_SIM = True
 
 
 # Milo → Robot Transform (H2)
@@ -438,6 +451,24 @@ def draw_plus_pattern(
     print("\nPlus completed.\n")
 
 
+def move_transponder_randomly() -> Tuple[float, float]:
+    base_centroid = np.array([0.0, -0.5, 0.3])
+
+    # add random deviations to simulate moving the table [-0.1, 0.1]
+    deviation_amount = 0.1
+    movement_x = random.uniform(-deviation_amount, deviation_amount)
+    movement_y = random.uniform(-deviation_amount, deviation_amount)
+
+    base_centroid[0] += movement_x
+    base_centroid[1] += movement_y
+    # keep height the same
+
+    register_transponders()
+    set_transponder_positions(base_centroid)
+    sim_set_state("RUN")
+    return movement_x, movement_y
+
+
 # MAIN LOOP
 
 
@@ -600,6 +631,12 @@ def main():
 
         # -------- 10) Wait so you can move the table --------
         print(f"\Waiting {SLEEP_BETWEEN_RUNS:.0f}s so you can move the table...")
+
+        # Update posistion of transponders in sim
+        if IS_SIM:
+            move_x, move_y = move_transponder_randomly()
+            print(f"[SIM] Table Moved by X: {move_x} Y: {move_y}")
+
         for _ in range(int(SLEEP_BETWEEN_RUNS * 10)):
             if stop_requested:
                 break
